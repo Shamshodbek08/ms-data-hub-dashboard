@@ -96,10 +96,10 @@ export function QrLinkCard({ title, description, url, missingMessage, fileName, 
   }
 
   const btn =
-    "inline-flex flex-1 items-center justify-center whitespace-nowrap rounded-xl border border-stone-300 bg-white px-2 py-2 text-xs font-medium text-stone-800 transition hover:bg-stone-50 disabled:opacity-60";
+    "inline-flex min-w-0 items-center justify-center whitespace-nowrap rounded-xl border border-stone-300 bg-white px-2 py-2 text-xs font-medium text-stone-800 transition hover:bg-stone-50 disabled:opacity-60";
 
   return (
-    <div className="flex flex-col rounded-2xl border border-stone-200 bg-white p-4">
+    <div className="@container flex flex-col rounded-2xl border border-stone-200 bg-white p-4">
       <h3 className="text-sm font-semibold">{title}</h3>
       <p className="mt-0.5 min-h-[2.5rem] text-xs text-stone-500">{description}</p>
 
@@ -123,14 +123,15 @@ export function QrLinkCard({ title, description, url, missingMessage, fileName, 
             aria-label={`${title} link`}
             className="mt-3 w-full truncate rounded-lg border border-stone-200 bg-stone-50 px-2 py-1.5 font-mono text-[11px] text-stone-600 outline-none focus:border-brand-500"
           />
-          <div className="mt-2 flex gap-2">
+          {/* Narrow card (4 across on a laptop): Copy + Open, then Download full width. Wide card (phone): one row. */}
+          <div className="mt-2 grid grid-cols-2 gap-2 @min-[16rem]:grid-cols-[1fr_1fr_auto]">
             <button type="button" onClick={copy} className={btn}>
               {copied ? "Copied ✓" : "Copy link"}
             </button>
-            <button type="button" onClick={download} disabled={downloading} className={btn}>
+            <button type="button" onClick={download} disabled={downloading} className={`${btn} order-last col-span-2 @min-[16rem]:order-none @min-[16rem]:col-span-1`}>
               {downloading ? "Saving…" : "Download QR"}
             </button>
-            <a href={url} target="_blank" rel="noopener noreferrer" className={btn}>
+            <a href={url} target="_blank" rel="noopener noreferrer" className={`${btn} @min-[16rem]:px-3`}>
               Open
             </a>
           </div>
