@@ -114,4 +114,6 @@ A monthly Excel export plus a copy at each handover is enough.
 | Numbers look old | Click **Refresh**. Data is cached for about a minute |
 | Need to see who exported data | Vercel → project → **Logs**, search for `[export]` |
 
+**Data health banner:** the Overview checks the Sheet on every load and shows a red or amber box when something would make the numbers wrong: responses with an Event ID that isn't on the Events tab (or none at all), renamed columns, answers that aren't on the list (for example a typo in a Qualtrics choice), ratings out of range, unreadable times, duplicate Event IDs, a full Events tab, and silence (no check-ins 20 minutes into an event, no sign-ups 3 days into promotion, no feedback a day after). Each item says which rows and how to fix it. Red means data is being lost or miscounted; amber means worth a look. Nothing shows when all is well. The checks are in `lib/data/health.ts`.
+
 **Checking the numbers:** `npm run verify` (on a computer with `.env.local`) recalculates every metric from the raw tabs and compares it with the Sheet. It only reads, never writes.

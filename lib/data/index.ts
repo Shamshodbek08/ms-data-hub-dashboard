@@ -46,3 +46,4 @@ export {
   type SuggestionStatus,
 } from "./suggestions";
 export { EXPORT_TABS, isExportTab, readExportTables, type ExportTab } from "./export";
+export { checkHealth, getDataHealth, type HealthIssue } from "./health";

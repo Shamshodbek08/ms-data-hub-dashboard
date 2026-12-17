@@ -11,8 +11,8 @@ import { readTab, writeCells, type CellValue } from "./sheets";
  */
 
 const TAB = "Events";
-const FIRST_SLOT = 2;
-const LAST_SLOT = 61;
+export const FIRST_SLOT = 2;
+export const LAST_SLOT = 61;
 
 export class EventWriteError extends Error {
   constructor(message: string) {

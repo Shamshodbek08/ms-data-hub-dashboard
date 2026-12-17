@@ -5,6 +5,7 @@ import {
   countEvents,
   getCheckins,
   getEvents,
+  getDataHealth,
   getFeedback,
   getLastUpdated,
   getSettings,
@@ -18,6 +19,7 @@ import { ChartIcon } from "@/components/icons";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { DataToolbar } from "@/components/data-toolbar";
 import { ExportMenu } from "@/components/export-menu";
+import { DataHealthBanner } from "@/components/data-health";
 import { SheetError } from "@/components/sheet-error";
 import { Stat, StatGrid } from "@/components/stat";
 import { ChartCard, HBarChart, Legend, SERIES_COLORS, StackedHBarChart, TableView } from "@/components/charts";
@@ -29,7 +31,7 @@ const SEGMENTS = [
 ] as const;
 
 async function load(showTest: boolean) {
-  const [events, settings, checkins, feedback, signups, counts, updatedAt] = await Promise.all([
+  const [events, settings, checkins, feedback, signups, counts, updatedAt, health] = await Promise.all([
     getEvents({ includeTest: showTest }),
     getSettings(),
     getCheckins(),
@@ -37,12 +39,14 @@ async function load(showTest: boolean) {
     getSignups(),
     countEvents(),
     getLastUpdated(),
+    getDataHealth(),
   ]);
   const semester = inSemester(events, settings.semesterStart);
   return {
     settings,
     counts,
     updatedAt,
+    health,
     semester,
     stats: overviewStats(semester, checkins, feedback),
     attendance: attendanceBreakdown(semester),
@@ -78,7 +82,7 @@ export default async function OverviewPage() {
     );
   }
 
-  const { settings, counts, updatedAt, semester, stats, attendance, channels, byType } = data;
+  const { settings, counts, updatedAt, health, semester, stats, attendance, channels, byType } = data;
   const since = settings.semesterStart ? `since ${fmtDate(settings.semesterStart)}` : "all events";
 
   return (
@@ -93,6 +97,8 @@ export default async function OverviewPage() {
           </div>
         }
       />
+
+      <DataHealthBanner issues={health} />
 
       {semester.length === 0 ? (
         <EmptyState icon={<ChartIcon className="h-8 w-8" />} title="No events this semester yet">
