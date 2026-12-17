@@ -81,10 +81,17 @@ A monthly Excel export plus a copy at each handover is enough.
 ## 6. Every semester
 
 - **Semester start:** the owner changes **Settings → B2** in the Sheet. The Overview counts events from that date.
-- **Clear test data before real events** (owner, in the Sheet):
-  - **Events:** for each `TEST-` row, select columns **A to Z** of that row and press **Delete**. Don't delete the row itself, because its grey formula cells must stay.
-  - **Signups, Checkins, Feedback:** delete the rows whose EventID starts with `TEST-` (whole rows are fine here).
-  - **Suggestions:** delete the test rows (their messages start with "(test)").
+- **The Sheet holds SAMPLE DATA** (5 made-up events from autumn 2026, invented names) until someone wipes it. **Wipe it before the first real event**, or it mixes into the real numbers. Make a backup copy first (section 5), then on a computer with `.env.local`:
+
+  ```
+  npm run sheet:reset -- --yes --semester-start=2027-02-01
+  ```
+
+  This empties Events (input columns only; formulas stay), Signups, Checkins, Feedback and Suggestions, and sets the semester start. Run it without `--yes` first to see what it would clear. `npm run sheet:demo -- --yes` puts the sample data back into an empty Sheet, for demos.
+- **Clear only a few test rows by hand** (owner, in the Sheet):
+  - **Events:** for each test row, select columns **A to Z** of that row and press **Delete**. Don't delete the row itself, because its grey formula cells must stay.
+  - **Signups, Checkins, Feedback:** delete the rows for that EventID (whole rows are fine here).
+  - **Suggestions:** delete the test rows.
 
 ## 7. Copy the setup (new year or another society)
 

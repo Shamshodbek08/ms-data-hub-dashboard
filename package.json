@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "verify": "node --env-file=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify.mjs"
+    "verify": "node --env-file=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify.mjs",
+    "sheet:reset": "node --env-file=.env.local scripts/sheet-reset.mjs",
+    "sheet:demo": "node --env-file=.env.local scripts/sheet-demo.mjs"
   },
   "dependencies": {
     "fflate": "^0.8.4",
