@@ -10,6 +10,7 @@
     "verify": "node --env-file=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify.mjs"
   },
   "dependencies": {
+    "fflate": "^0.8.4",
     "googleapis": "^191.0.0",
     "next": "16.5.2",
     "next-auth": "^5.0.0-beta.32",

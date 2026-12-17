@@ -35,6 +35,8 @@ export const can = {
   manageUsers: (role: Role) => role === "admin",
   editEvents: (role: Role) => role === "admin" || role === "editor",
   editSuggestions: (role: Role) => role === "admin" || role === "editor",
+  /** Downloads leave the dashboard, so admins only. */
+  exportData: (role: Role) => role === "admin",
 };
 
 export const ROLE_LABELS: Record<Role, string> = {

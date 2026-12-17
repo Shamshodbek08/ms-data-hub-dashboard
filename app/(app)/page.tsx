@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth/session";
+import { can } from "@/lib/auth/roles";
 import {
   countEvents,
   getCheckins,
@@ -16,6 +17,7 @@ import { getShowTest } from "@/lib/view-prefs";
 import { ChartIcon } from "@/components/icons";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { DataToolbar } from "@/components/data-toolbar";
+import { ExportMenu } from "@/components/export-menu";
 import { SheetError } from "@/components/sheet-error";
 import { Stat, StatGrid } from "@/components/stat";
 import { ChartCard, HBarChart, Legend, SERIES_COLORS, StackedHBarChart, TableView } from "@/components/charts";
@@ -84,7 +86,12 @@ export default async function OverviewPage() {
       <PageHeader
         title={`Assalamu alaikum, ${firstName}`}
         description={`This semester at a glance, ${since}${showTest ? " (including test events)" : ""}.`}
-        actions={<DataToolbar updatedAt={updatedAt} showTest={showTest} />}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <DataToolbar updatedAt={updatedAt} showTest={showTest} />
+            {can.exportData(user.role) && <ExportMenu />}
+          </div>
+        }
       />
 
       {semester.length === 0 ? (

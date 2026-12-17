@@ -6,6 +6,7 @@ import { getShowTest } from "@/lib/view-prefs";
 import { CalendarIcon } from "@/components/icons";
 import { buttonStyles, EmptyState, PageHeader } from "@/components/ui";
 import { DataToolbar } from "@/components/data-toolbar";
+import { ExportMenu } from "@/components/export-menu";
 import { SheetError } from "@/components/sheet-error";
 import { EventsTable, type EventRow } from "@/components/events-table";
 
@@ -58,7 +59,12 @@ export default async function EventsPage() {
 
   return (
     <>
-      {header(<DataToolbar updatedAt={updatedAt} showTest={showTest} />)}
+      {header(
+        <>
+          <DataToolbar updatedAt={updatedAt} showTest={showTest} />
+          {can.exportData(user.role) && <ExportMenu />}
+        </>,
+      )}
       {rows.length === 0 ? (
         <EmptyState icon={<CalendarIcon className="h-8 w-8" />} title="No events yet">
           {!showTest && counts.test > 0
