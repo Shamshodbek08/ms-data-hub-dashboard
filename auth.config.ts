@@ -1,0 +1,23 @@
+import type { NextAuthConfig } from "next-auth";
+import Google from "next-auth/providers/google";
+
+/**
+ * Light auth settings shared by the proxy (runs on every request) and auth.ts.
+ * Keep Sheet access out of here so the proxy stays fast.
+ */
+export const authConfig = {
+  providers: [Google],
+  pages: {
+    signIn: "/login",
+    error: "/login",
+  },
+  session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
+  callbacks: {
+    // Proxy gate: any signed-in Google account may reach pages; each page then
+    // checks the role against the Users list (see lib/auth/session.ts).
+    authorized({ auth, request: { nextUrl } }) {
+      if (nextUrl.pathname.startsWith("/login")) return true;
+      return Boolean(auth?.user);
+    },
+  },
+} satisfies NextAuthConfig;

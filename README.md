@@ -1,36 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MS Data Hub dashboard
 
-## Getting Started
+Private dashboard for the Muslim Society, HKUSTSU: event numbers, sign-up/check-in/feedback links and QR codes, event forms, suggestions inbox and export. Data lives in a Google Sheet that only the owner opens; everyone else uses this dashboard.
 
-First, run the development server:
+## Run locally
 
-```bash
+```powershell
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000. Copy `.env.example` to `.env.local` and fill it in first.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How it's organised
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Path | What it is |
+|---|---|
+| `lib/data/` | **The only code that talks to Google Sheets.** Pages call its functions, so storage can move (for example to Supabase) by changing only this folder. Columns are found by header name, never by letter. |
+| `lib/auth/` | Roles (`admin`, `editor`) and permission checks. `OWNER_EMAIL` is always admin; everyone else is listed in the Sheet's **Users** tab, managed from the Access page. |
+| `auth.ts`, `auth.config.ts`, `proxy.ts` | Google sign-in (Auth.js). `proxy.ts` sends anyone not signed in to `/login`. |
+| `app/(app)/` | The signed-in pages. |
+| `docs/` | Setup guides. |
 
-## Learn More
+## Setup guides
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Milestone 1: Google login and deploy](docs/SETUP-1-login-and-deploy.md)
