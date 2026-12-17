@@ -113,9 +113,14 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
         <div className="flex flex-col items-start gap-3 sm:items-end">
           <DataToolbar updatedAt={updatedAt} showTest={showTest} />
           {can.editEvents(user.role) && (
-            <Link href={`/events/${encodeURIComponent(event.id)}/wrap-up`} className={buttonStyles.secondary}>
-              {wrappedUp ? "Edit wrap-up" : "Wrap up event"}
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link href={`/events/${encodeURIComponent(event.id)}/edit`} className={buttonStyles.secondary}>
+                Edit details
+              </Link>
+              <Link href={`/events/${encodeURIComponent(event.id)}/wrap-up`} className={buttonStyles.secondary}>
+                {wrappedUp ? "Edit wrap-up" : "Wrap up event"}
+              </Link>
+            </div>
           )}
         </div>
       </div>
@@ -125,6 +130,13 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
           <Notice tone="success" title="Event saved to the Sheet">
             The links and QR codes below are ready to share. Scan one to test it first.
             {event.isTest && !showTest && " This is a test event, so it's hidden in lists until you turn on “Show test events”."}
+          </Notice>
+        </div>
+      )}
+      {saved === "edit" && (
+        <div className="mb-6">
+          <Notice tone="success" title="Changes saved to the Sheet">
+            If you changed the name, family guests, paid or the feedback question, the links and QR codes below have changed too.
           </Notice>
         </div>
       )}

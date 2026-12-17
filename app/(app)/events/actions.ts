@@ -10,8 +10,9 @@ import {
   createEvent,
   getExistingEventIds,
   isSheetConfigured,
+  updateEventDetails,
   wrapUpEvent,
-  type NewEventInput,
+  type EventDetailsInput,
   type WrapUpInput,
 } from "@/lib/data";
 import { EVENT_ID_PATTERN } from "@/lib/event-id";
@@ -64,56 +65,75 @@ async function requireEditor() {
   return user;
 }
 
+/** The before-event fields, shared by New event and Edit details. */
+function parseDetails(fd: FormData): EventDetailsInput {
+  const name = maxLen(str(fd, "name"), "name", "Event name", 120);
+  if (!name) throw new FieldError("name", "Give the event a name.");
+  const date = optionalDate(fd, "date", "Date");
+  if (!date) throw new FieldError("date", "Choose the event date.");
+  const startTime = str(fd, "startTime");
+  if (startTime && !/^\d{2}:\d{2}$/.test(startTime)) throw new FieldError("startTime", "Start time must look like 18:15.");
+  const promotionStart = optionalDate(fd, "promotionStart", "Promotion start");
+  if (promotionStart && promotionStart > date) throw new FieldError("promotionStart", "Promotion start should be on or before the event date.");
+
+  return {
+    name,
+    date,
+    startTime,
+    durationHours: optionalNumber(fd, "durationHours", "Duration"),
+    type: maxLen(str(fd, "type"), "type", "Type", 80),
+    audience: maxLen(str(fd, "audience"), "audience", "Audience", 80),
+    venue: maxLen(str(fd, "venue"), "venue", "Venue", 120),
+    onCampus: bool(fd, "onCampus"),
+    price: optionalNumber(fd, "price", "Price"),
+    quota: optionalNumber(fd, "quota", "Quota", { integer: true }),
+    promotionStart,
+    mainChannels: maxLen(fd.getAll("channels").map(String).filter(Boolean).join(", "), "channels", "Channels"),
+    partner: maxLen(str(fd, "partner"), "partner", "Partner", 120),
+    familyGuests: bool(fd, "familyGuests"),
+    paid: bool(fd, "paid"),
+    whatsapp: bool(fd, "whatsapp"),
+    feedbackQuestion: maxLen(str(fd, "feedbackQuestion"), "feedbackQuestion", "Feedback question", 200),
+    usesCheckin: bool(fd, "usesCheckin"),
+  };
+}
+
 export async function createEventAction(_prev: FormResult, fd: FormData): Promise<FormResult> {
   await requireEditor();
   if (!isSheetConfigured()) return { error: "The Google Sheet isn't connected." };
 
-  let input: NewEventInput;
+  let id: string;
   try {
-    const id = str(fd, "id").toUpperCase();
+    id = str(fd, "id").toUpperCase();
     if (!EVENT_ID_PATTERN.test(id)) throw new FieldError("id", "Event ID must look like 2027-02-IFTAR-1 (capital letters, digits and dashes).");
-    const name = maxLen(str(fd, "name"), "name", "Event name", 120);
-    if (!name) throw new FieldError("name", "Give the event a name.");
-    const date = optionalDate(fd, "date", "Date");
-    if (!date) throw new FieldError("date", "Choose the event date.");
-    const startTime = str(fd, "startTime");
-    if (startTime && !/^\d{2}:\d{2}$/.test(startTime)) throw new FieldError("startTime", "Start time must look like 18:15.");
-    const promotionStart = optionalDate(fd, "promotionStart", "Promotion start");
-    if (promotionStart && promotionStart > date) throw new FieldError("promotionStart", "Promotion start should be on or before the event date.");
-
-    input = {
-      id,
-      name,
-      date,
-      startTime,
-      durationHours: optionalNumber(fd, "durationHours", "Duration"),
-      type: maxLen(str(fd, "type"), "type", "Type", 80),
-      audience: maxLen(str(fd, "audience"), "audience", "Audience", 80),
-      venue: maxLen(str(fd, "venue"), "venue", "Venue", 120),
-      onCampus: bool(fd, "onCampus"),
-      price: optionalNumber(fd, "price", "Price"),
-      quota: optionalNumber(fd, "quota", "Quota", { integer: true }),
-      promotionStart,
-      mainChannels: maxLen(fd.getAll("channels").map(String).filter(Boolean).join(", "), "channels", "Channels"),
-      partner: maxLen(str(fd, "partner"), "partner", "Partner", 120),
-      familyGuests: bool(fd, "familyGuests"),
-      paid: bool(fd, "paid"),
-      whatsapp: bool(fd, "whatsapp"),
-      feedbackQuestion: maxLen(str(fd, "feedbackQuestion"), "feedbackQuestion", "Feedback question", 200),
-      usesCheckin: bool(fd, "usesCheckin"),
-    };
+    const details = parseDetails(fd);
 
     const existing = await getExistingEventIds();
     if (existing.some((e) => e.toUpperCase() === id)) {
       throw new FieldError("id", `${id} is already used. Change the number at the end.`);
     }
-    await createEvent(input);
+    await createEvent({ id, ...details });
   } catch (err) {
     return fail(err);
   }
 
   updateTag(SHEET_CACHE_TAG);
-  redirect(`/events/${encodeURIComponent(input.id)}?saved=new`);
+  redirect(`/events/${encodeURIComponent(id)}?saved=new`);
+}
+
+/** Edit details. The Event ID comes from the URL, is bound on the server form, and is never written. */
+export async function updateEventAction(eventId: string, _prev: FormResult, fd: FormData): Promise<FormResult> {
+  await requireEditor();
+  if (!isSheetConfigured()) return { error: "The Google Sheet isn't connected." };
+
+  try {
+    await updateEventDetails(eventId, parseDetails(fd));
+  } catch (err) {
+    return fail(err);
+  }
+
+  updateTag(SHEET_CACHE_TAG);
+  redirect(`/events/${encodeURIComponent(eventId)}?saved=edit`);
 }
 
 export async function wrapUpAction(eventId: string, _prev: FormResult, fd: FormData): Promise<FormResult> {

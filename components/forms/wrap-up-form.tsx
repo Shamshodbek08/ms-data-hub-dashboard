@@ -5,6 +5,17 @@ import { useActionState, useState } from "react";
 import { wrapUpAction, type FormResult } from "@/app/(app)/events/actions";
 import { buttonStyles, Notice } from "@/components/ui";
 import { Field, FormSection, ListSelect, TextArea, TextInput } from "./fields";
+import { useConfirmChanges } from "./confirm-changes";
+
+const LABELS: Record<string, string> = {
+  headCount: "Head count",
+  budget: "Budget (HK$)",
+  actualCost: "Actual cost (HK$)",
+  income: "Income (HK$)",
+  whatWorked: "What worked",
+  whatToChange: "What to change",
+  runAgain: "Run it again?",
+};
 
 export type WrapUpDefaults = {
   headCount: string;
@@ -30,11 +41,12 @@ export function WrapUpForm({
   const [state, formAction, pending] = useActionState<FormResult, FormData>(wrapUpAction.bind(null, eventId), null);
   const err = state?.fields ?? {};
   const [v, setV] = useState(defaults);
+  const { formRef, onSubmit, dialog } = useConfirmChanges({ action: formAction, labels: LABELS });
   const set = (k: keyof WrapUpDefaults) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setV((s) => ({ ...s, [k]: e.target.value }));
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form ref={formRef} onSubmit={onSubmit} className="space-y-6">
       {state?.error && (
         <Notice tone="error" title="Not saved">
           {state.error}
@@ -83,6 +95,8 @@ export function WrapUpForm({
           {pending ? "Saving to the Sheet…" : "Save wrap-up"}
         </button>
       </div>
+
+      {dialog}
     </form>
   );
 }

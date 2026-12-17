@@ -171,3 +171,28 @@ export async function wrapUpEvent(eventId: string, input: WrapUpInput): Promise<
     Object.entries(cells).map(([header, value]) => ({ rowNumber: row.rowNumber, header, value })),
   );
 }
+
+export type EventDetailsInput = Omit<NewEventInput, "id">;
+
+/**
+ * Edit an existing event's before-event (green) columns. The Event ID is never written:
+ * every survey response is filed under it, so changing it would orphan them.
+ */
+export async function updateEventDetails(eventId: string, input: EventDetailsInput): Promise<void> {
+  const { headers, rows } = await freshEvents();
+  const { "Event ID": _id, ...cells } = beforeEventCells({ ...input, id: eventId });
+  void _id;
+  assertHeaders(headers, Object.keys(cells));
+
+  const row = rows.find((r) => text(r.values["Event ID"]) === eventId);
+  if (!row) throw new EventWriteError("This event is no longer in the Sheet.");
+  if (row.rowNumber < FIRST_SLOT || row.rowNumber > LAST_SLOT) {
+    throw new EventWriteError("This event's row is outside the event rows (2–61), so it can't be edited here.");
+  }
+
+  await writeCells(
+    TAB,
+    headers,
+    Object.entries(cells).map(([header, value]) => ({ rowNumber: row.rowNumber, header, value })),
+  );
+}

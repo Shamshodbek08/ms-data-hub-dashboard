@@ -5,7 +5,7 @@ import { can } from "@/lib/auth/roles";
 import { getExistingEventIds, getSettings, isSheetConfigured } from "@/lib/data";
 import { PageHeader } from "@/components/ui";
 import { SheetError } from "@/components/sheet-error";
-import { NewEventForm } from "@/components/forms/new-event-form";
+import { EventDetailsForm } from "@/components/forms/event-details-form";
 
 export const metadata = { title: "New event · MS Data Hub" };
 
@@ -37,7 +37,8 @@ export default async function NewEventPage() {
   return (
     <div className="mx-auto max-w-3xl">
       {header}
-      <NewEventForm
+      <EventDetailsForm
+        mode="new"
         existingIds={existingIds}
         lists={{
           type: settings.lists["Type"] ?? [],

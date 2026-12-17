@@ -15,8 +15,10 @@ export {
   createEvent,
   getExistingEventIds,
   wrapUpEvent,
+  updateEventDetails,
   type NewEventInput,
   type WrapUpInput,
+  type EventDetailsInput,
 } from "./event-writes";
 export {
   getCheckins,
