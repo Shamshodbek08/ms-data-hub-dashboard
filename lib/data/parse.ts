@@ -76,3 +76,9 @@ export function isJunkId(id: string): boolean {
 export function isTestId(id: string): boolean {
   return id.toUpperCase().startsWith("TEST");
 }
+
+/** Free text is stored as text: a leading ' stops "=..." from becoming a formula. */
+export function safeText(s: string): string {
+  const t = s.trim();
+  return /^[=+\-@']/.test(t) ? `'${t}` : t;
+}

@@ -1,5 +1,5 @@
 import "server-only";
-import { text } from "./parse";
+import { safeText, text } from "./parse";
 import { readTab, writeCells, type CellValue } from "./sheets";
 
 /**
@@ -53,11 +53,6 @@ export type WrapUpInput = {
   runAgain: string;
 };
 
-/** Free text is stored as text: a leading ' stops "=..." from becoming a formula. */
-function safeText(s: string): string {
-  const t = s.trim();
-  return /^[=+\-@']/.test(t) ? `'${t}` : t;
-}
 const yesNo = (b: boolean) => (b ? "Yes" : "No");
 const numOrBlank = (n: number | null): CellValue => (n === null ? "" : n);
 

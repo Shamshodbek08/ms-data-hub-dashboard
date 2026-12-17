@@ -2,8 +2,6 @@
  * The dashboard's only door to stored data. Pages import from "@/lib/data" and
  * never call Google directly, so moving storage (for example to Supabase) only
  * changes files in this folder.
- *
- * Milestone 5 adds: getSuggestions, updateSuggestionStatus.
  */
 export { isSheetConfigured } from "./sheets";
 export { SHEET_CACHE_TAG } from "./cache";
@@ -39,3 +37,11 @@ export {
   type AppUser,
   type Role,
 } from "./users";
+export {
+  SUGGESTION_STATUSES,
+  SuggestionWriteError,
+  getSuggestions,
+  updateSuggestionStatus,
+  type Suggestion,
+  type SuggestionStatus,
+} from "./suggestions";

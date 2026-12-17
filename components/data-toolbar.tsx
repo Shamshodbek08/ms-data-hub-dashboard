@@ -2,10 +2,11 @@ import { refreshDataAction, setShowTestAction } from "@/app/(app)/actions";
 import { fmtHkDateTime } from "@/lib/format";
 import { SubmitButton } from "./submit-button";
 
-/** "Updated 14:05 · Refresh" plus the "Show test events" switch. */
-export function DataToolbar({ updatedAt, showTest }: { updatedAt: number; showTest: boolean }) {
+/** "Updated 14:05 · Refresh" plus the "Show test events" switch (left out when showTest is not given). */
+export function DataToolbar({ updatedAt, showTest }: { updatedAt: number; showTest?: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500">
+      {showTest !== undefined && (
       <form action={setShowTestAction}>
         <input type="hidden" name="show" value={showTest ? "0" : "1"} />
         <SubmitButton
@@ -24,6 +25,7 @@ export function DataToolbar({ updatedAt, showTest }: { updatedAt: number; showTe
           Show test events
         </SubmitButton>
       </form>
+      )}
       <form action={refreshDataAction} className="flex items-center gap-2">
         <span className="hidden sm:inline">Updated {fmtHkDateTime(updatedAt)}</span>
         <SubmitButton
