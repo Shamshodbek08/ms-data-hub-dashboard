@@ -6,7 +6,8 @@ import Google from "next-auth/providers/google";
  * Keep Sheet access out of here so the proxy stays fast.
  */
 export const authConfig = {
-  providers: [Google],
+  // Always show Google's account chooser, so people with several Google accounts pick the right one.
+  providers: [Google({ authorization: { params: { prompt: "select_account" } } })],
   pages: {
     signIn: "/login",
     error: "/login",
