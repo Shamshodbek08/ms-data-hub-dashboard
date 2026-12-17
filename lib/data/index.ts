@@ -3,11 +3,22 @@
  * never call Google directly, so moving storage (for example to Supabase) only
  * changes files in this folder.
  *
- * Milestone 2 adds: getEvents, getEvent, getSignups, getCheckins, getFeedback, getSuggestions.
- * Milestone 4 adds: createEvent, wrapUpEvent. Milestone 5: updateSuggestionStatus.
+ * Milestone 4 adds: createEvent, wrapUpEvent. Milestone 5: getSuggestions, updateSuggestionStatus.
  */
 export { isSheetConfigured } from "./sheets";
 export { SHEET_CACHE_TAG } from "./cache";
+export { isTestId } from "./parse";
+export { getSettings, type Settings } from "./settings";
+export { countEvents, getEvent, getEvents, type EventRecord } from "./events";
+export {
+  getCheckins,
+  getFeedback,
+  getLastUpdated,
+  getSignups,
+  type Checkin,
+  type Feedback,
+  type Signup,
+} from "./responses";
 export {
   ROLES,
   addUser,

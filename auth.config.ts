@@ -17,7 +17,8 @@ export const authConfig = {
     // Proxy gate: any signed-in Google account may reach pages; each page then
     // checks the role against the Users list (see lib/auth/session.ts).
     authorized({ auth, request: { nextUrl } }) {
-      if (nextUrl.pathname.startsWith("/login")) return true;
+      // Public pages: sign-in and the privacy policy (Google requires it to be public).
+      if (nextUrl.pathname.startsWith("/login") || nextUrl.pathname === "/privacy") return true;
       return Boolean(auth?.user);
     },
   },

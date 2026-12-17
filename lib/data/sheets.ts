@@ -97,16 +97,36 @@ export async function readTab(tab: string): Promise<SheetTable> {
     valueRenderOption: "UNFORMATTED_VALUE",
     dateTimeRenderOption: "FORMATTED_STRING",
   });
-  const [headerRow = [], ...rest] = (res.data.values ?? []) as CellValue[][];
+  return toTable((res.data.values ?? []) as CellValue[][]);
+}
+
+/** Turn raw rows (header first) into a table keyed by header text. */
+export function toTable(values: CellValue[][]): SheetTable {
+  const [headerRow = [], ...rest] = values;
   const headers = headerRow.map((h) => String(h ?? "").trim());
   const rows: SheetRow[] = rest.map((cells, i) => {
-    const values: Record<string, CellValue> = {};
+    const row: Record<string, CellValue> = {};
     headers.forEach((h, c) => {
-      if (h) values[h] = cells[c] ?? "";
+      if (h) row[h] = cells?.[c] ?? "";
     });
-    return { rowNumber: i + 2, values };
+    return { rowNumber: i + 2, values: row };
   });
   return { headers, rows };
+}
+
+/** Read several whole tabs in ONE API call (saves Sheets API quota). */
+export async function readTabsRaw(tabs: string[]): Promise<Record<string, CellValue[][]>> {
+  const res = await getClient().spreadsheets.values.batchGet({
+    spreadsheetId: sheetId(),
+    ranges: tabs.map((t) => tabRange(t)),
+    valueRenderOption: "UNFORMATTED_VALUE",
+    dateTimeRenderOption: "FORMATTED_STRING",
+  });
+  const out: Record<string, CellValue[][]> = {};
+  tabs.forEach((t, i) => {
+    out[t] = (res.data.valueRanges?.[i]?.values ?? []) as CellValue[][];
+  });
+  return out;
 }
 
 /** Find a header's column letter, or throw a readable error. */

@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "verify": "node --env-file=.env.local scripts/verify.mjs"
   },
   "dependencies": {
     "googleapis": "^191.0.0",

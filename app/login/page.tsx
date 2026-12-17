@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth, signIn, signOut } from "@/auth";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -78,6 +79,11 @@ export default async function LoginPage(props: PageProps<"/login">) {
         <p className="mt-6 flex items-center justify-center gap-1.5 text-xs text-stone-500">
           <LockIcon className="h-3.5 w-3.5" />
           Private. Only people on the access list can sign in.
+        </p>
+        <p className="mt-2 text-center text-xs">
+          <Link href="/privacy" className="text-stone-500 underline underline-offset-2 hover:text-stone-800">
+            Privacy policy
+          </Link>
         </p>
       </div>
     </main>
