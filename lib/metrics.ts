@@ -39,7 +39,8 @@ export type OverviewStats = {
  */
 export function overviewStats(events: EventRecord[], checkins: Checkin[], feedback: Feedback[]): OverviewStats {
   const ids = new Set(events.map((e) => e.id));
-  const withAttendance = events.filter((e) => e.attendance !== null);
+  // The Sheet shows 0 (not blank) for events that haven't happened yet, so count only events people came to.
+  const withAttendance = events.filter((e) => (e.attendance ?? 0) > 0);
   const fb = feedback.filter((f) => ids.has(f.eventId));
   const ratings = fb.map((f) => f.rating).filter((r): r is number => r !== null);
   const recs = fb.map((f) => f.recommend).filter((r): r is number => r !== null);
@@ -67,7 +68,7 @@ export type AttendanceBreakdown = {
 
 export function attendanceBreakdown(events: EventRecord[]): AttendanceBreakdown[] {
   return events
-    .filter((e) => e.attendance !== null)
+    .filter((e) => (e.attendance ?? 0) > 0)
     .map((e) => {
       const total = e.attendance ?? 0;
       const checked = e.usesCheckin ? (e.checkedIn ?? 0) : 0;

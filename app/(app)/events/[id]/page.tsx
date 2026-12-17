@@ -6,7 +6,8 @@ import { EventLinks } from "@/components/event-links";
 import { countBy, customAnswers, ratingDistribution, signupCheckinSplit } from "@/lib/metrics";
 import { fmtDate, fmtHkDateTime, fmtInt, fmtMoney, fmtPct, fmtRating, fmtScore, plural } from "@/lib/format";
 import { getShowTest } from "@/lib/view-prefs";
-import { Badge, Card, EmptyState } from "@/components/ui";
+import { Badge, buttonStyles, Card, EmptyState, Notice } from "@/components/ui";
+import { can } from "@/lib/auth/roles";
 import { DataToolbar } from "@/components/data-toolbar";
 import { SheetError } from "@/components/sheet-error";
 import { Stat, StatGrid } from "@/components/stat";
@@ -51,8 +52,9 @@ function CommentList({ title, items }: { title: string; items: string[] }) {
 }
 
 export default async function EventPage(props: PageProps<"/events/[id]">) {
-  await requireUser();
+  const user = await requireUser();
   const id = decodeURIComponent((await props.params).id);
+  const { saved } = await props.searchParams;
   const showTest = await getShowTest();
   const back = (
     <Link href="/events" className="text-sm text-stone-500 hover:text-stone-900">
@@ -108,8 +110,31 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
             {[fmtDate(event.date, { weekday: true }), event.startTime, event.venue].filter(Boolean).join(" · ")}
           </p>
         </div>
-        <DataToolbar updatedAt={updatedAt} showTest={showTest} />
+        <div className="flex flex-col items-start gap-3 sm:items-end">
+          <DataToolbar updatedAt={updatedAt} showTest={showTest} />
+          {can.editEvents(user.role) && (
+            <Link href={`/events/${encodeURIComponent(event.id)}/wrap-up`} className={buttonStyles.secondary}>
+              {wrappedUp ? "Edit wrap-up" : "Wrap up event"}
+            </Link>
+          )}
+        </div>
       </div>
+
+      {saved === "new" && (
+        <div className="mb-6">
+          <Notice tone="success" title="Event saved to the Sheet">
+            The links and QR codes below are ready to share. Scan one to test it first.
+            {event.isTest && !showTest && " This is a test event, so it's hidden in lists until you turn on “Show test events”."}
+          </Notice>
+        </div>
+      )}
+      {saved === "wrapup" && (
+        <div className="mb-6">
+          <Notice tone="success" title="Wrap-up saved">
+            Thanks. The cost per person and other numbers update from the Sheet.
+          </Notice>
+        </div>
+      )}
 
       <div className="space-y-6">
         <StatGrid>

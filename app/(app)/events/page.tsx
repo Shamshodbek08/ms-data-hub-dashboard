@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { requireUser } from "@/lib/auth/session";
+import { can } from "@/lib/auth/roles";
 import { countEvents, getEvents, getLastUpdated, isSheetConfigured } from "@/lib/data";
 import { getShowTest } from "@/lib/view-prefs";
 import { CalendarIcon } from "@/components/icons";
-import { EmptyState, PageHeader } from "@/components/ui";
+import { buttonStyles, EmptyState, PageHeader } from "@/components/ui";
 import { DataToolbar } from "@/components/data-toolbar";
 import { SheetError } from "@/components/sheet-error";
 import { EventsTable, type EventRow } from "@/components/events-table";
@@ -10,10 +12,24 @@ import { EventsTable, type EventRow } from "@/components/events-table";
 export const metadata = { title: "Events · MS Data Hub" };
 
 export default async function EventsPage() {
-  await requireUser();
+  const user = await requireUser();
   const showTest = await getShowTest();
+  const newButton = can.editEvents(user.role) ? (
+    <Link href="/events/new" className={buttonStyles.primary}>
+      + New event
+    </Link>
+  ) : null;
   const header = (actions?: React.ReactNode) => (
-    <PageHeader title="Events" description="Every event, with sign-ups, attendance and ratings." actions={actions} />
+    <PageHeader
+      title="Events"
+      description="Every event, with sign-ups, attendance and ratings."
+      actions={
+        <div className="flex flex-wrap items-center gap-3">
+          {actions}
+          {newButton}
+        </div>
+      }
+    />
   );
 
   if (!isSheetConfigured()) return (<>{header()}<SheetError notConfigured /></>);
