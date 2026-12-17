@@ -8,6 +8,7 @@
  * no names or usernames.
  */
 import { google } from "googleapis";
+import { buildEventLinks } from "../lib/links.ts";
 
 const { SHEET_ID, GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_PRIVATE_KEY } = process.env;
 if (!SHEET_ID || !GOOGLE_SERVICE_ACCOUNT_EMAIL || !GOOGLE_PRIVATE_KEY) {
@@ -21,7 +22,7 @@ const auth = new google.auth.JWT({
   scopes: ["https://www.googleapis.com/auth/spreadsheets.readonly"],
 });
 const sheets = google.sheets({ version: "v4", auth });
-const tabs = ["Events", "Signups", "Checkins", "Feedback"];
+const tabs = ["Events", "Signups", "Checkins", "Feedback", "Settings"];
 const res = await sheets.spreadsheets.values.batchGet({
   spreadsheetId: SHEET_ID,
   ranges: tabs.map((t) => `'${t}'`),
@@ -33,7 +34,7 @@ const table = (i) => {
   const [head = [], ...rows] = res.data.valueRanges[i].values ?? [];
   return rows.map((r) => Object.fromEntries(head.map((h, c) => [String(h).trim(), r[c] ?? ""])));
 };
-const [events, signups, checkins, feedback] = tabs.map((_, i) => table(i));
+const [events, signups, checkins, feedback, settings] = tabs.map((_, i) => table(i));
 const str = (v) => String(v ?? "").trim();
 const num = (v) => (v === "" || v === null || v === undefined ? null : Number(String(v).replace(/,/g, "")));
 const ts = (v) => {
@@ -83,6 +84,30 @@ for (const e of events) {
     rows.push({ event: id, metric, recomputed: mine, sheet, match: match ? "✓" : "✗ MISMATCH" });
   }
 }
+
+// Links: the dashboard's builder vs the Sheet's link formulas (ignoring the unused &wa=1).
+const setting = (label) => str(settings.find((s) => str(s.Setting).toLowerCase() === label)?.Value);
+const bases = { signup: setting("sign-up survey link"), checkin: setting("check-in survey link"), feedback: setting("feedback survey link") };
+const linkRows = [];
+for (const e of events) {
+  const id = str(e["Event ID"]);
+  if (!ok(id)) continue;
+  const yesNo = (v) => ["yes", "1", "true"].includes(str(v).toLowerCase());
+  const mine = buildEventLinks(
+    { id, name: str(e["Event name"]) || id, familyGuests: yesNo(e["Family guests?"]), paid: yesNo(e["Paid?"]), feedbackQuestion: str(e["Feedback question (optional)"]) },
+    bases,
+  );
+  for (const [key, col] of [["signup", "Sign-up link"], ["guestSignup", "Guest sign-up link"], ["checkin", "Check-in link"], ["feedback", "Feedback link"]]) {
+    const sheet = str(e[col]).replace(/&wa=1/g, "");
+    const match = mine[key] === sheet;
+    if (!match) {
+      failures++;
+      console.log(`Link mismatch ${id} ${col}\n  dashboard: ${mine[key]}\n  sheet:     ${sheet}`);
+    }
+    linkRows.push(match);
+  }
+}
+console.log(`Links: ${linkRows.filter(Boolean).length}/${linkRows.length} match the Sheet's link columns.`);
 
 const allIds = new Set(events.map((e) => str(e["Event ID"])).filter(ok));
 const unique = new Set(checkins.filter((c) => allIds.has(str(c.EventID))).map((c) => str(c.Username).toLowerCase()).filter(Boolean));

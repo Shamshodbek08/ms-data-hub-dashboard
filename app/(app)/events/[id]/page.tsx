@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
-import { getCheckins, getEvent, getFeedback, getLastUpdated, getSignups, isSheetConfigured } from "@/lib/data";
+import { getCheckins, getEvent, getFeedback, getLastUpdated, getSettings, getSignups, isSheetConfigured } from "@/lib/data";
+import { EventLinks } from "@/components/event-links";
 import { countBy, customAnswers, ratingDistribution, signupCheckinSplit } from "@/lib/metrics";
 import { fmtDate, fmtHkDateTime, fmtInt, fmtMoney, fmtPct, fmtRating, fmtScore, plural } from "@/lib/format";
 import { getShowTest } from "@/lib/view-prefs";
-import { Badge, Card, EmptyState, Notice } from "@/components/ui";
+import { Badge, Card, EmptyState } from "@/components/ui";
 import { DataToolbar } from "@/components/data-toolbar";
 import { SheetError } from "@/components/sheet-error";
 import { Stat, StatGrid } from "@/components/stat";
@@ -63,20 +64,21 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
 
   let data;
   try {
-    const [event, signups, checkins, feedback, updatedAt] = await Promise.all([
+    const [event, signups, checkins, feedback, updatedAt, settings] = await Promise.all([
       getEvent(id),
       getSignups(id),
       getCheckins(id),
       getFeedback(id),
       getLastUpdated(),
+      getSettings(),
     ]);
-    data = { event, signups, checkins, feedback, updatedAt };
+    data = { event, signups, checkins, feedback, updatedAt, settings };
   } catch (err) {
     console.error(err);
     return (<>{back}<div className="mt-6"><SheetError /></div></>);
   }
 
-  const { event, signups, checkins, feedback, updatedAt } = data;
+  const { event, signups, checkins, feedback, updatedAt, settings } = data;
   if (!event) notFound();
 
   const split = signupCheckinSplit(signups, checkins);
@@ -135,6 +137,8 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
           />
           <Stat label="Recommend score" value={fmtScore(event.recommendScore)} hint="from −100 to +100" />
         </StatGrid>
+
+        <EventLinks event={event} settings={settings} />
 
         <div className="grid gap-6 lg:grid-cols-2">
           <ChartCard
@@ -266,10 +270,6 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
             <Detail label="Event ID" value={<span className="font-mono text-xs">{event.id}</span>} />
           </dl>
         </Card>
-
-        <Notice tone="info" title="Links and QR codes">
-          Sign-up, guest sign-up, check-in and feedback links with QR codes come in the next step.
-        </Notice>
 
         <Card className="p-0">
           <div className="border-b border-stone-100 px-5 py-4">
