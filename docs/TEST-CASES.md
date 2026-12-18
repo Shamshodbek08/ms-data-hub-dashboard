@@ -28,7 +28,7 @@ You don't need to explain why. The number, the letter and what you saw are enoug
 
 **Never delete a row on the Events tab.** Its grey columns (AA–AX) hold formulas. To remove an event, select columns **A to Z** of its row and press **Delete**. On the other tabs, deleting whole rows is fine.
 
-**Starting point:** the Sheet holds the sample data (5 events from autumn 2026). If you've changed it since, restore it first (see **Cleanup**, #124).
+**Starting point:** the Sheet holds the sample data (5 events from autumn 2026). If you've changed it since, restore it first (see **Cleanup**, #125).
 
 ### Baseline: what the sample data shows
 
@@ -311,8 +311,10 @@ Result: ☐ Pass ☐ Fail
 **Check:**
 - (a) **Refresh** briefly shows **Refreshing…**, and the "Updated" time changes to now.
 - (b) The Events page shows Welcome Night's **Cost / person** as HK$20 (was HK$21).
+- (c) Overview → **Money this semester**: Spent **HK$7,000** ("100% of the HK$7,000 budget · 1 event over"), Net **−HK$3,900**. In **Show as table**, Welcome Night reads "HK$160 under".
+- (d) Welcome Night's own page shows "✓ HK$160 under budget".
 
-**Undo:** set V2 back to `1380`, click Refresh, check it's HK$21 again.
+**Undo:** set V2 back to `1380`, click Refresh, check it's HK$21 again and Spent is HK$7,040.
 
 Result: ☐ Pass ☐ Fail
 
@@ -325,6 +327,7 @@ Result: ☐ Pass ☐ Fail
 - (a) The line under the greeting says "since 1 Oct 2026".
 - (b) **Events run** = 4 and **Total attendance** = 300 (Welcome Night is no longer counted).
 - (c) Welcome Night is gone from **Attendance per event**, but still listed on the Events page.
+- (d) **Money this semester**: "From the wrap-ups of 4 events." Spent **HK$5,660** ("103% of the HK$5,500 budget · 1 event over"), Income HK$3,100, Net **−HK$2,560**, Net cost per attendee **HK$9** ("After income, across 300 people"). Welcome Night is gone from the Budget vs spent chart.
 
 **Undo:** set B2 back to `2026-09-01`, Refresh, check the numbers match the Baseline again.
 
@@ -334,6 +337,7 @@ Result: ☐ Pass ☐ Fail
 **Do:** set Settings **B2** to `2027-02-01`, then Refresh the Overview.
 **Check:**
 - (a) Instead of cards and charts: **No events this semester yet**, with "Once an event is added and people check in, the numbers appear here."
+- (b) There's no **Money this semester** section either.
 
 **Undo:** set B2 back to `2026-09-01`, Refresh.
 
@@ -343,7 +347,7 @@ Result: ☐ Pass ☐ Fail
 **Do:** clear Settings **B2** (select it, press Delete), then Refresh.
 **Check:**
 - (a) The line under the greeting ends with "all events."
-- (b) The numbers match the Baseline (all 5 events count).
+- (b) The numbers match the Baseline (all 5 events count), including **Money this semester**.
 
 **Undo:** type `2026-09-01` back into B2, Refresh.
 
@@ -671,7 +675,7 @@ Result: ☐ Pass ☐ Fail
 **Do:** Events page, switch **Show test events** on, then off.
 **Check:**
 - (a) On: your test events appear with a small amber **TEST** label. Off: they disappear.
-- (b) The Overview numbers stay at the Baseline with the switch on or off. Test events only count once people check in to them (see #82).
+- (b) The Overview numbers stay at the Baseline with the switch on or off. Test events only count once people check in to them (see #83).
 
 Result: ☐ Pass ☐ Fail
 
@@ -821,10 +825,11 @@ Result: ☐ Pass ☐ Fail
 **Check:**
 - (a) An **Attendance** section with **Head count** = 140. Budget 800, Actual cost 720, Income 0, Run it again? "Yes with changes".
 - (b) Change Head count to `150`, save. The Booth page shows Attendance **150**, Cost per person **HK$5**.
-- (c) The Overview's **Total attendance** is now **377**.
-- (d) Try Head count `12.5`: Chrome refuses it (whole numbers only).
+- (c) The Overview's **Total attendance** is now **377**, and **Net cost per attendee** under Money this semester is **HK$10** ("across 377 people"). Spent stays HK$7,040.
+- (d) The Booth's Money card: Net cost per person **HK$5**, Net −HK$720, "✓ HK$80 under budget".
+- (e) Try Head count `12.5`: Chrome refuses it (whole numbers only).
 
-**Undo:** Edit wrap-up → Head count back to `140`, save. Overview shows 367 again.
+**Undo:** Edit wrap-up → Head count back to `140`, save. Overview shows 367 and HK$11 again.
 
 Result: ☐ Pass ☐ Fail
 
@@ -851,7 +856,23 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #76: Long text
+### #76: A surplus, and an event with no budget
+**Do:**
+1. Events → Sisters' Halaqa → **Edit wrap-up**. Income `500` → save.
+2. Events → Brothers' Hike: Dragon's Back → **Edit wrap-up**. Clear **Budget** → save.
+
+**Check:**
+- (a) Halaqa's Money card: Net **+HK$260** with "Surplus", Net cost per person **HK$0**, still "✓ HK$60 under budget".
+- (b) The Hike's Money card has **no** budget label, and Budget shows "–".
+- (c) Overview → Money this semester: Income **HK$3,600**, Net **−HK$3,440**, Net cost per attendee **HK$9**.
+- (d) Spent now says "101% of the **HK$6,600** budget": the Hike has no budget, so it's left out of the percentage.
+- (e) In the Budget vs spent chart, the Hike's bar has no budget tick. In **Show as table**, its Budget and Over / under read "–", and Halaqa's Net reads +HK$260.
+
+**Undo:** Halaqa → Edit wrap-up → Income `0` → save. Hike → Edit wrap-up → Budget `400` → save. The Overview is back to the Baseline money figures.
+
+Result: ☐ Pass ☐ Fail
+
+### #77: Long text
 **Do:** Edit wrap-up on Iftar Night 2027. Paste a very long text (over 1000 characters) into **What worked**.
 **Check:**
 - (a) It stops at 1000 characters.
@@ -865,7 +886,7 @@ Result: ☐ Pass ☐ Fail
 
 Uses **Iftar Night 2027** (TEST-2027-02-IFTAR-1), which has family guests, payment note and a question switched on. Use your phone. Keep **Show test events** on.
 
-### #77: Sign up
+### #78: Sign up
 **Do:** on the laptop, open the Iftar event page. Scan the **Sign up** QR with your phone. Log in with ITSC and submit, saying you're bringing 1 adult guest.
 **Check:**
 - (a) The survey shows the event name "Iftar Night 2027", asks how many guests, and shows the payment note.
@@ -875,7 +896,7 @@ Uses **Iftar Night 2027** (TEST-2027-02-IFTAR-1), which has family guests, payme
 
 Result: ☐ Pass ☐ Fail
 
-### #78: Guest sign-up
+### #79: Guest sign-up
 **Do:** scan the **Guest sign-up** QR. Submit as `Test Guest`.
 **Check:**
 - (a) No HKUST login is asked for.
@@ -884,7 +905,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #79: Check in
+### #80: Check in
 **Do:** scan the **Check in** QR. Log in, say you have 1 guest with you, submit.
 **Check:**
 - (a) A new **Checkins** row: B the Iftar ID, C your username, D 1.
@@ -894,7 +915,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #80: Checking in twice counts once
+### #81: Checking in twice counts once
 **Do:** scan the Check in QR again and submit again, this time with **0** guests.
 **Check:**
 - (a) The Checkins tab has a second row for you.
@@ -902,7 +923,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #81: Feedback
+### #82: Feedback
 **Do:** scan the **Feedback** QR. Give 5 stars, recommend 10, Keep `Test keep`, answer the event question **Yes**. Submit.
 **Check:**
 - (a) The survey shows the question "Was there enough food?".
@@ -911,11 +932,14 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #82: Overview with a test event that has people
+### #83: Overview with a test event that has people
 **Do:** go to the Overview. Turn **Show test events** on, then off.
 **Check:**
 - (a) On: Events run **6**, and Iftar Night 2027 appears in **Attendance per event**. The line under the greeting adds "(including test events)".
-- (b) Off: back to the Baseline numbers.
+- (b) On, **Money this semester** includes the Iftar wrap-up from #70: "From the wrap-ups of 6 events.", Spent **HK$8,840** ("98% of the HK$9,000 budget · 1 event over"), Net **−HK$5,740**. Iftar Night 2027 has a green bar in Budget vs spent, "HK$200 under" in the table.
+- (c) If the Iftar page's Attendance is 2 (as in #80), Net cost per attendee on the Overview is **HK$16** and the Iftar page's Net cost per person is **HK$900**.
+- (d) Your other test events (Double Click, `=1+1`, Q&A) have no actual cost, so they're not in the money totals. Being dated February 2027, they're not listed as "not wrapped up" either.
+- (e) Off: back to the Baseline numbers, money included.
 
 Result: ☐ Pass ☐ Fail
 
@@ -923,7 +947,7 @@ Result: ☐ Pass ☐ Fail
 
 ## L. Suggestions
 
-### #83: The inbox
+### #84: The inbox
 **Where:** Site → **Suggestions**.
 **Check:**
 - (a) Description: "Anonymous suggestions from members, newest first. Mark each one In progress or Done."
@@ -935,7 +959,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #84: Status tabs
+### #85: Status tabs
 **Do:** click each tab.
 **Check:**
 - (a) **New**: 4 cards with a blue **New** badge (halal food, clock, exam stress, family dinner).
@@ -946,7 +970,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #85: Topic and urgent filters
+### #86: Topic and urgent filters
 **Do:**
 1. **Open** tab, Topic **Prayer room (2)**.
 2. Switch to the **All** tab, keeping the topic.
@@ -961,7 +985,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #86: No matches
+### #87: No matches
 **Do:** **New** tab, Topic **Communication**.
 **Check:**
 - (a) "No suggestions match these filters." and a **Clear filters** link.
@@ -969,7 +993,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #87: Reply email is hidden until asked
+### #88: Reply email is hidden until asked
 **Check:**
 - (a) The exam-stress card says "Left an email for a reply:" and a **Show email** link, but no address.
 - (b) Click **Show email**: `finals.help@example.com` appears as a link. Clicking it opens your email app with that address.
@@ -977,7 +1001,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #88: Update a status
+### #89: Update a status
 **Do:** on the "halal food options" card (New), click **Update status**. Choose **In progress**, type `Dashboard test` in **Action taken**, click **Save**.
 **Check:**
 - (a) The editor showed **New** selected and an empty Action taken.
@@ -988,7 +1012,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #89: Nothing changed / Go back / Cancel
+### #90: Nothing changed / Go back / Cancel
 **Do:** on the same card, **Update status** → **Save** straight away. Then change the status, Save, **Go back**. Then **Cancel**.
 **Check:**
 - (a) First: **Nothing has changed** with a **Close** button.
@@ -996,7 +1020,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #90: Undo through the dashboard
+### #91: Undo through the dashboard
 **Do:** **Update status** → **New**, clear Action taken, Save, **Yes, save**.
 **Check:**
 - (a) The card is back to **New** with no Action taken line. Counts: New 4, In progress 2.
@@ -1004,7 +1028,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #91: A suggestion changed in the Sheet meanwhile
+### #92: A suggestion changed in the Sheet meanwhile
 **Do:**
 1. On the "clock" card (Sheet row 8), click **Update status**, choose **Done**. Don't save yet.
 2. In the Sheet, add ` (edited)` to the end of **C8**.
@@ -1018,7 +1042,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #92: Statuses typed by hand in the Sheet
+### #93: Statuses typed by hand in the Sheet
 **Do:** in the Sheet, type `in progress` (lower case) in **G10**. Refresh Suggestions. Then try `done` and `Resolved`.
 **Check:**
 - (a) `in progress` shows as **In progress**. `done` and `Resolved` both show as **Done**.
@@ -1027,7 +1051,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #93: Suggestions survey end to end
+### #94: Suggestions survey end to end
 **Do:** open the Suggestions survey link (Sheet → Settings **B6**) on your phone. Topic **Something else**, message `(test) dashboard check`, not urgent, no email. Submit.
 **Check:**
 - (a) Within a minute, a new last row in the Sheet's Suggestions tab, with no name and no username.
@@ -1039,7 +1063,7 @@ Result: ☐ Pass ☐ Fail
 
 ## M. Export (as Account A)
 
-### #94: The menu
+### #95: The menu
 **Where:** Overview → **Export**.
 **Check:**
 - (a) A menu: **Everything (Excel)** ("All tabs in one .xlsx file"), then "One tab as CSV" with Events, Sign-ups, Check-ins, Feedback, Suggestions, and the note "Includes names and dietary notes. Store the file somewhere private and delete it when done."
@@ -1048,7 +1072,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #95: Everything (Excel)
+### #96: Everything (Excel)
 **Do:** Export → **Everything (Excel)**. Open the file in Excel or Google Sheets.
 **Check:**
 - (a) File name `ms-data-hub-<today's date>.xlsx`, for example `ms-data-hub-2026-12-17.xlsx`.
@@ -1062,7 +1086,7 @@ Delete the file afterwards.
 
 Result: ☐ Pass ☐ Fail
 
-### #96: One tab as CSV
+### #97: One tab as CSV
 **Do:** Export → **Sign-ups**. Open the file in Excel.
 **Check:**
 - (a) File name `ms-data-hub-signups-<date>.csv`.
@@ -1073,7 +1097,7 @@ Delete the file afterwards.
 
 Result: ☐ Pass ☐ Fail
 
-### #97: Bad export links
+### #98: Bad export links
 **Do:** type each after the Site address:
 1. `/export?format=csv`
 2. `/export?format=csv&tab=Nope`
@@ -1091,17 +1115,18 @@ Result: ☐ Pass ☐ Fail
 
 Account B was made an Editor in #12. Use a **private window** for Account B and your normal window for Account A.
 
-### #98: Editor signs in
+### #99: Editor signs in
 **Do:** private window → Site → **Continue with Google** → Account B.
 **Check:**
 - (a) Account B reaches the Overview.
 - (b) The sidebar shows **Overview, Events, Suggestions** only. No **Access**.
 - (c) Under Account B's name: **Editor**.
 - (d) No **Export** button on the Overview or Events page.
+- (e) Account B does see **Money this semester** on the Overview and the **Money** card on event pages, with the same figures Account A sees.
 
 Result: ☐ Pass ☐ Fail
 
-### #99: Editor can't open admin pages
+### #100: Editor can't open admin pages
 **Do:** as Account B, type `/users` after the Site address. Then `/export`. Then `/export?format=csv&tab=Signups`.
 **Check:**
 - (a) `/users` sends you to the Overview.
@@ -1109,7 +1134,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #100: Editor can work on events and suggestions
+### #101: Editor can work on events and suggestions
 **Do:** as Account B:
 1. Events → **+ New event**: name `Editor Test`, date 24 Feb 2027, test ticked, Save.
 2. On it, **Edit details**: Venue `Room 1`, save.
@@ -1120,10 +1145,11 @@ Result: ☐ Pass ☐ Fail
 - (a) All four save, with the same green messages as for Account A.
 - (b) The Sheet shows the new event `TEST-2027-02-EDITOR-1` and its changes.
 - (c) The suggestion's Sheet row ends as G `New`, H empty.
+- (d) Editor Test's Money card: Budget HK$10, Net "–", and "The net result appears once the actual cost is entered in Wrap up." With **Show test events** on, the Overview's money totals don't change, because there's no actual cost yet.
 
 Result: ☐ Pass ☐ Fail
 
-### #101: Promote and demote
+### #102: Promote and demote
 **Do:**
 1. Account A → Access → Account B's dropdown → **Admin**.
 2. Account B: wait about a minute, then reload.
@@ -1138,7 +1164,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #102: Removing access takes effect
+### #103: Removing access takes effect
 **Do:**
 1. Account A → Access → **Remove** next to Account B → **OK**.
 2. Account B: wait about a minute, then click any page.
@@ -1149,7 +1175,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #103: Nobody can remove the owner
+### #104: Nobody can remove the owner
 **Check, from everything above:**
 - (a) The Owner row never had a Remove button or a role dropdown, for any admin.
 - (b) Adding the owner email was refused (#11).
@@ -1167,14 +1193,14 @@ Each test breaks one thing in the Sheet on purpose, checks the banner on the **O
 
 Type times with an apostrophe in front, for example `'2026-12-17 12:00`. The apostrophe keeps the time exactly as typed, so Sheets doesn't reformat it.
 
-### #104: Healthy data shows nothing
+### #105: Healthy data shows nothing
 **Check:**
 - (a) With the Sheet as it is now, the Overview has no **Data health** box (your test events don't cause any).
 - (b) If it does show something, read it before going on. It may be a real mismatch between the live surveys and the Sheet (for example the "Sisiter" spelling). Report it with this test number.
 
 Result: ☐ Pass ☐ Fail
 
-### #105: A misspelled Event ID
+### #106: A misspelled Event ID
 **Do:** Sheet → **Signups**, next empty row: A `'2026-12-17 12:00`, B `2026-12-DINNR-1`, C `zztest`. Refresh the Overview.
 **Check:**
 - (a) A red box: **Data health: 1 problem**, with "Some survey data isn't being counted, or is counted wrong. The numbers below may be off until it's fixed."
@@ -1185,7 +1211,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #106: A response with no Event ID
+### #107: A response with no Event ID
 **Do:** Signups, next empty row: A `'2026-12-17 12:00`, C `zztest` (leave B empty). Refresh.
 **Check:**
 - (a) Problem: "Signups: 1 response with no Event ID", with the row number, and a Fix about links without `?event=…`.
@@ -1194,7 +1220,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #107: A rating out of range
+### #108: A rating out of range
 **Do:** Sheet → **Feedback**, next empty row: A `'2026-12-17 12:00`, B `2026-12-DINNER-1`, C `7`, D `9`. Refresh.
 **Check:**
 - (a) Problem: "Feedback: 1 value in "Rating" is out of range", with "Should be a whole number from 1 to 5. These skew the averages and totals."
@@ -1204,7 +1230,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #108: An answer that isn't on the list
+### #109: An answer that isn't on the list
 **Do:** Signups, next empty row: A `'2026-12-17 12:00`, B `2026-12-DINNER-1`, C `zztest`, G `Sisiter`, H `TikTok`. Refresh.
 **Check:**
 - (a) An amber-labelled **Check**: "Signups: "Gender" has "Sisiter", which isn't an expected answer", with "Expected: Brother, Sister."
@@ -1215,7 +1241,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #109: A renamed column
+### #110: A renamed column
 **Do:** Sheet → **Feedback**, cell **C1**: change `Rating` to `Ratings`. Refresh.
 **Check:**
 - (a) Problem: "Feedback: a column is missing", with "Not found in row 1: "Rating". Those values read as blank."
@@ -1225,7 +1251,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #110: The same Event ID twice
+### #111: The same Event ID twice
 **Do:** Sheet → **Events**, an empty row's column A: type `2026-09-WELCOME-1`. Refresh.
 **Check:**
 - (a) Problem: "Event ID 2026-09-WELCOME-1 is on the Events tab twice", with both row numbers.
@@ -1234,7 +1260,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #111: Event details without an ID
+### #112: Event details without an ID
 **Do:** Events, an empty row's column **B**: type `Orphan`. Refresh.
 **Check:**
 - (a) Check: "Event details without an Event ID", with the row number.
@@ -1243,7 +1269,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #112: An event type that isn't on the list
+### #113: An event type that isn't on the list
 **Do:** Events **F3** (Halaqa's Type): change `Religious & learning` to `Religious`. Refresh.
 **Check:**
 - (a) Check: "Events: "Type" has "Religious", which isn't in the list", with "Pick one of: Big gathering, Community, Religious & learning, Outreach."
@@ -1252,7 +1278,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #113: Times that can't be read, or are in the future
+### #114: Times that can't be read, or are in the future
 **Do:** Signups, two new rows:
 - Row 1: A `yesterday`, B `2026-12-DINNER-1`, C `zztest1`
 - Row 2: A `'2027-06-01 10:00`, B `2026-12-DINNER-1`, C `zztest2`
@@ -1266,7 +1292,7 @@ Refresh.
 
 Result: ☐ Pass ☐ Fail
 
-### #114: Qualtrics test runs are ignored
+### #115: Qualtrics test runs are ignored
 **Do:** Feedback, next empty row: A `'2026-12-17 12:00`, B `${e://Field/event}`, C `99`. Refresh.
 **Check:**
 - (a) **No** Data health box, and the Overview's numbers don't change. (Qualtrics' "Run immediately" test writes rows like this, so they're skipped on purpose.)
@@ -1275,7 +1301,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #115: No check-ins during an event
+### #116: No check-ins during an event
 **Do:**
 1. Note the time now. Events → **+ New event**: name `Health Check`, date **today**, start time **30 minutes ago**, duration 2. **Untick** "This is a test event" (test events are skipped by this check). Save.
 2. Refresh the Overview.
@@ -1284,24 +1310,24 @@ Result: ☐ Pass ☐ Fail
 - (a) Problem: "No check-ins have arrived for Health Check", "It started at <time> today." and a Fix telling you to scan the check-in QR yourself.
 - (b) Scan the event's **Check in** QR with your phone and submit. Refresh: the problem is gone.
 
-Don't clean up yet: #116 uses this event.
+Don't clean up yet: #117 uses this event.
 
 Result: ☐ Pass ☐ Fail
 
-### #116: No sign-ups during promotion
+### #117: No sign-ups during promotion
 **Do:** Health Check → **Edit details**: date **7 days from today**, Promotion start **4 days ago**. Save. Refresh the Overview.
 **Check:**
 - (a) Check: "No sign-ups yet for Health Check", with "Promoted since <date>."
 
 **Undo:**
 1. In the Sheet → Events, find Health Check's row. Select **A to Z** of that row, press **Delete**.
-2. In **Checkins**, delete the row your scan created in #115 (its B column is Health Check's ID).
+2. In **Checkins**, delete the row your scan created in #116 (its B column is Health Check's ID).
 3. Refresh: no Data health box. The Overview matches the Baseline.
 
 Result: ☐ Pass ☐ Fail
 
-### #117: Many problems at once
-**Do:** repeat #105, #107 and #108 together (three new rows). Refresh.
+### #118: Many problems at once
+**Do:** repeat #106, #108 and #109 together (three new rows). Refresh.
 **Check:**
 - (a) The header counts them, for example "Data health: 2 problems, 2 things to check".
 - (b) Red **Problem** items come before amber **Check** items.
@@ -1319,7 +1345,7 @@ Not covered here, because they're impractical by hand: "no feedback a day after 
 
 ## P. Edge cases
 
-### #118: Unknown pages
+### #119: Unknown pages
 **Do:** go to `<Site>/nothing-here`, `<Site>/events/NOPE-1/edit` and `<Site>/events/NOPE-1/wrap-up`.
 **Check:**
 - (a) The first shows a "404 This page could not be found." page.
@@ -1327,7 +1353,7 @@ Not covered here, because they're impractical by hand: "no feedback a day after 
 
 Result: ☐ Pass ☐ Fail
 
-### #119: Signed out in the middle of a form
+### #120: Signed out in the middle of a form
 **Do:**
 1. Open Iftar Night 2027 → **Edit details**. Change Venue to `Signed out test`.
 2. In a second tab, open the Site and click **Sign out**.
@@ -1341,14 +1367,14 @@ Sign back in.
 
 Result: ☐ Pass ☐ Fail
 
-### #120: The browser's Back button after saving
+### #121: The browser's Back button after saving
 **Do:** make any small change in Edit details on Iftar Night 2027 and save. Then press the browser's **Back** button twice.
 **Check:**
 - (a) Going back shows the form or the event page. It never saves a second time, and no "Resubmit form?" message appears.
 
 Result: ☐ Pass ☐ Fail
 
-### #121: Long names don't break the layout
+### #122: Long names don't break the layout
 **Do:** Edit Iftar Night 2027's name to a 120-character name (type or paste until it stops). Save. Look at the event page, the Events list, and the Overview (switch test events on) on laptop and phone.
 **Check:**
 - (a) The long name wraps onto several lines. Nothing overlaps and nothing makes the page scroll sideways.
@@ -1357,7 +1383,7 @@ Result: ☐ Pass ☐ Fail
 
 Result: ☐ Pass ☐ Fail
 
-### #122: The Sheet can't be reached (optional)
+### #123: The Sheet can't be reached (optional)
 Only do this if you're comfortable changing sharing settings. It takes 2 minutes and is fully reversible.
 **Do:**
 1. Sheet → **Share**. Find the dashboard's service account (an address ending in `.iam.gserviceaccount.com`). Note its exact role (**Editor**), then change it to **Remove access**. Save.
@@ -1371,7 +1397,7 @@ Only do this if you're comfortable changing sharing settings. It takes 2 minutes
 
 Result: ☐ Pass ☐ Fail
 
-### #123: Slow phone connection
+### #124: Slow phone connection
 **Where:** your phone, on mobile data in a weak signal spot (or Chrome's DevTools "Slow 4G" on the laptop, if you know how).
 **Do:** open Overview, Events and an event page. Click Refresh.
 **Check:**
@@ -1384,7 +1410,7 @@ Result: ☐ Pass ☐ Fail
 
 ## Q. Cleanup
 
-### #124: Put the Sheet back to the sample data
+### #125: Put the Sheet back to the sample data
 Your tests left test events, survey rows and maybe a suggestion. Choose one:
 
 **Option 1, one command (recommended).** On the laptop, in a terminal in the `ms-dashboard` folder:
@@ -1403,7 +1429,7 @@ This empties the data tabs and refills the exact sample data. It doesn't touch t
 4. **Settings B2** must be `2026-09-01`.
 
 **Then check:**
-- (a) Overview (test switch off and on): the Baseline numbers, no Data health box.
+- (a) Overview (test switch off and on): the Baseline numbers, including Money this semester (Spent HK$7,040, Net −HK$3,940), and no Data health box.
 - (b) Events with **Show test events** on: only the 5 sample events.
 - (c) Suggestions: Open 6, New 4, In progress 2, Done 3, All 9.
 - (d) Access: if you want Account B removed, remove it.
