@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { getCheckins, getEvent, getFeedback, getLastUpdated, getSettings, getSignups, isSheetConfigured } from "@/lib/data";
 import { EventLinks } from "@/components/event-links";
-import { countBy, customAnswers, ratingDistribution, signupCheckinSplit } from "@/lib/metrics";
-import { fmtDate, fmtHkDateTime, fmtInt, fmtMoney, fmtPct, fmtRating, fmtScore, plural } from "@/lib/format";
+import { countBy, customAnswers, eventMoney, ratingDistribution, signupCheckinSplit } from "@/lib/metrics";
+import { fmtDate, fmtHkDateTime, fmtInt, fmtMoney, fmtPct, fmtRating, fmtScore, fmtSignedMoney, plural } from "@/lib/format";
 import { getShowTest } from "@/lib/view-prefs";
 import { Badge, buttonStyles, Card, EmptyState, Notice } from "@/components/ui";
 import { can } from "@/lib/auth/roles";
@@ -84,6 +84,7 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
   if (!event) notFound();
 
   const split = signupCheckinSplit(signups, checkins);
+  const money = eventMoney(event);
   const checkedInUsers = new Set(checkins.map((c) => c.username).filter(Boolean));
   const dist = ratingDistribution(feedback);
   const keeps = feedback.map((f) => f.keep).filter(Boolean);
@@ -270,11 +271,53 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
           <Card>
             <h2 className="mb-4 text-base font-semibold">Money</h2>
             <dl className="grid grid-cols-2 gap-4">
-              <Detail label="Budget" value={fmtMoney(event.budget)} />
-              <Detail label="Actual cost" value={fmtMoney(event.actualCost)} />
-              <Detail label="Income" value={fmtMoney(event.income)} />
+              <Detail label="Budget" value={fmtMoney(money.budget)} />
+              <Detail label="Actual cost" value={fmtMoney(money.cost)} />
+              <Detail label="Income" value={fmtMoney(money.income)} />
+              <Detail
+                label="Net (income − cost)"
+                value={
+                  money.net === null ? (
+                    ""
+                  ) : (
+                    <>
+                      <span className="font-semibold tabular-nums">{fmtSignedMoney(money.net)}</span>
+                      <span className="block text-xs text-stone-500">
+                        {money.net < 0 ? "MS covered this" : money.net > 0 ? "Surplus" : "Broke even"}
+                      </span>
+                    </>
+                  )
+                }
+              />
               <Detail label="Cost per person" value={fmtMoney(event.costPerAttendee)} />
+              <Detail
+                label="Net cost per person"
+                value={money.netPerPerson === null ? "" : money.netPerPerson <= 0 ? "HK$0" : fmtMoney(money.netPerPerson)}
+              />
             </dl>
+            {money.overBudget !== null && (
+              <p
+                className={`mt-4 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
+                  money.overBudget > 0 ? "bg-red-50 text-red-800 ring-1 ring-red-200" : "bg-brand-50 text-brand-800 ring-1 ring-brand-100"
+                }`}
+              >
+                <span aria-hidden>{money.overBudget > 0 ? "▲" : "✓"}</span>
+                {money.overBudget > 0
+                  ? `${fmtMoney(money.overBudget)} over budget`
+                  : money.overBudget < 0
+                    ? `${fmtMoney(-money.overBudget)} under budget`
+                    : "Exactly on budget"}
+              </p>
+            )}
+            {money.expectedIncome !== null && (
+              <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                Income not entered yet. This is a paid event: expect about {fmtMoney(money.expectedIncome)} (
+                {fmtMoney(event.price)} × {plural(event.registrations ?? 0, "sign-up")}). Add the real figure in Wrap up.
+              </p>
+            )}
+            {money.cost === null && (
+              <p className="mt-4 text-xs text-stone-500">The net result appears once the actual cost is entered in Wrap up.</p>
+            )}
           </Card>
           <Card>
             <h2 className="mb-4 text-base font-semibold">Wrap-up</h2>

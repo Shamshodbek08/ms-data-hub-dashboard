@@ -170,3 +170,85 @@ export function customAnswers(feedback: Feedback[]) {
     return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || b.count - a.count;
   });
 }
+
+// ---------- Money ----------
+
+export type EventMoney = {
+  budget: number | null;
+  cost: number | null;
+  /** As entered. Blank counts as 0 in the net once the cost is in (most events are free). */
+  income: number | null;
+  /** Income − cost. Negative means MS paid the difference. Null until the cost is entered. */
+  net: number | null;
+  /** Cost − budget. Positive means over budget. Null unless both are entered. */
+  overBudget: number | null;
+  /** (Cost − income) ÷ attendance: what each person cost MS after income. */
+  netPerPerson: number | null;
+  /** Paid event with no income entered yet: price × sign-ups, as a rough guide. */
+  expectedIncome: number | null;
+};
+
+export function eventMoney(e: EventRecord): EventMoney {
+  const cost = e.actualCost;
+  const income = e.income;
+  const net = cost !== null ? (income ?? 0) - cost : null;
+  const people = e.attendance ?? 0;
+  return {
+    budget: e.budget,
+    cost,
+    income,
+    net,
+    overBudget: cost !== null && e.budget !== null && e.budget > 0 ? cost - e.budget : null,
+    netPerPerson: net !== null && people > 0 ? -net / people : null,
+    expectedIncome: e.paid && (e.price ?? 0) > 0 && income === null ? (e.price ?? 0) * (e.registrations ?? 0) : null,
+  };
+}
+
+export type SemesterMoneyRow = EventMoney & { id: string; name: string; date: string | null; attendance: number | null };
+
+export type SemesterMoney = {
+  /** Events with an actual cost entered. Only these are in the totals. */
+  rows: SemesterMoneyRow[];
+  spent: number;
+  income: number;
+  net: number;
+  /** Spent ÷ budget, over events that have both. Null if none have a budget. */
+  budgetUsed: number | null;
+  budgetTotal: number;
+  overBudgetCount: number;
+  netPerAttendee: number | null;
+  attendance: number;
+  /** Events already held whose wrap-up (actual cost) is missing. */
+  notWrappedUp: { id: string; name: string }[];
+  /** Paid events with a cost but no income entered. */
+  paidWithoutIncome: { id: string; name: string }[];
+};
+
+/** Money totals for the given events. `today` is YYYY-MM-DD (Hong Kong). */
+export function semesterMoney(events: EventRecord[], today: string): SemesterMoney {
+  const rows: SemesterMoneyRow[] = events
+    .filter((e) => e.actualCost !== null)
+    .map((e) => ({ ...eventMoney(e), id: e.id, name: e.name, date: e.date, attendance: e.attendance }));
+  const spent = rows.reduce((s, r) => s + (r.cost ?? 0), 0);
+  const income = rows.reduce((s, r) => s + (r.income ?? 0), 0);
+  const budgeted = rows.filter((r) => r.budget !== null && r.budget > 0);
+  const budgetTotal = budgeted.reduce((s, r) => s + (r.budget ?? 0), 0);
+  const attendance = rows.reduce((s, r) => s + (r.attendance ?? 0), 0);
+  return {
+    rows,
+    spent,
+    income,
+    net: income - spent,
+    budgetUsed: budgetTotal > 0 ? budgeted.reduce((s, r) => s + (r.cost ?? 0), 0) / budgetTotal : null,
+    budgetTotal,
+    overBudgetCount: rows.filter((r) => (r.overBudget ?? 0) > 0).length,
+    netPerAttendee: attendance > 0 ? (spent - income) / attendance : null,
+    attendance,
+    notWrappedUp: events
+      .filter((e) => e.actualCost === null && e.date !== null && e.date < today)
+      .map((e) => ({ id: e.id, name: e.name })),
+    paidWithoutIncome: events
+      .filter((e) => e.actualCost !== null && e.paid && e.income === null)
+      .map((e) => ({ id: e.id, name: e.name })),
+  };
+}

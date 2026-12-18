@@ -12,14 +12,15 @@ import {
   getSignups,
   isSheetConfigured,
 } from "@/lib/data";
-import { attendanceBreakdown, inSemester, overviewStats, ratingByType, topChannels } from "@/lib/metrics";
-import { fmtDate, fmtInt, fmtRating, fmtScore, plural } from "@/lib/format";
+import { attendanceBreakdown, inSemester, overviewStats, ratingByType, semesterMoney, topChannels } from "@/lib/metrics";
+import { fmtDate, fmtInt, fmtRating, fmtScore, hkToday, plural } from "@/lib/format";
 import { getShowTest } from "@/lib/view-prefs";
 import { ChartIcon } from "@/components/icons";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { DataToolbar } from "@/components/data-toolbar";
 import { ExportMenu } from "@/components/export-menu";
 import { DataHealthBanner } from "@/components/data-health";
+import { MoneySection } from "@/components/money-section";
 import { SheetError } from "@/components/sheet-error";
 import { Stat, StatGrid } from "@/components/stat";
 import { ChartCard, HBarChart, Legend, SERIES_COLORS, StackedHBarChart, TableView } from "@/components/charts";
@@ -52,6 +53,7 @@ async function load(showTest: boolean) {
     attendance: attendanceBreakdown(semester),
     channels: topChannels(semester, signups),
     byType: ratingByType(semester, feedback),
+    money: semesterMoney(semester, hkToday()),
   };
 }
 
@@ -82,7 +84,7 @@ export default async function OverviewPage() {
     );
   }
 
-  const { settings, counts, updatedAt, health, semester, stats, attendance, channels, byType } = data;
+  const { settings, counts, updatedAt, health, semester, stats, attendance, channels, byType, money } = data;
   const since = settings.semesterStart ? `since ${fmtDate(settings.semesterStart)}` : "all events";
 
   return (
@@ -191,6 +193,8 @@ export default async function OverviewPage() {
               )}
             </ChartCard>
           </div>
+
+          <MoneySection money={money} />
         </div>
       )}
     </>

@@ -140,6 +140,91 @@ export function StackedHBarChart({ rows }: { rows: StackRow[] }) {
   );
 }
 
+/** Over budget is a status, so it gets the reserved red, always with the ▲ mark too. */
+export const OVER_BUDGET_COLOR = "#dc2626";
+
+export type BudgetRow = {
+  key: string;
+  label: ReactNode;
+  sublabel?: string;
+  spent: number;
+  budget: number | null;
+  display: string;
+  /** Shown under the amount when over budget, e.g. "HK$350 over". */
+  overLabel?: string;
+  tip: string;
+};
+
+/**
+ * Bullet bars: the bar is what was spent, the dark tick is the budget. Bars past
+ * their budget turn red and say "▲ HK$… over" in words, so colour isn't the only cue.
+ */
+export function BudgetChart({ rows }: { rows: BudgetRow[] }) {
+  const top = Math.max(1, ...rows.map((r) => Math.max(r.spent, r.budget ?? 0)));
+  return (
+    <ul className="grid grid-cols-[fit-content(40%)_1fr_auto] items-center gap-x-3 gap-y-3 text-sm">
+      {rows.map((r) => {
+        const over = r.budget !== null && r.budget > 0 && r.spent > r.budget;
+        return (
+          <li key={r.key} className="contents">
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate text-stone-800">{r.label}</span>
+              {r.sublabel && <span className="block text-xs text-stone-500">{r.sublabel}</span>}
+            </span>
+            <span className="relative h-3.5 rounded-[4px] bg-stone-100">
+              {r.spent > 0 && (
+                <span
+                  tabIndex={0}
+                  className="group absolute inset-y-0 left-0 rounded-r-[4px] outline-none focus-visible:ring-2 focus-visible:ring-stone-400"
+                  style={{ width: `${Math.max((r.spent / top) * 100, 1.5)}%`, background: over ? OVER_BUDGET_COLOR : SINGLE_COLOR }}
+                >
+                  <Tip>{r.tip}</Tip>
+                </span>
+              )}
+              {r.budget !== null && r.budget > 0 && (
+                <span
+                  aria-hidden
+                  className="absolute -inset-y-1 w-[2px] -translate-x-1/2 rounded-full bg-stone-900 ring-2 ring-white"
+                  style={{ left: `${(r.budget / top) * 100}%` }}
+                />
+              )}
+            </span>
+            <span className="whitespace-nowrap text-right leading-tight tabular-nums text-stone-900">
+              <span className="block">{r.display}</span>
+              {over && r.overLabel && (
+                <span className="block text-xs font-medium text-red-700">
+                  <span aria-hidden>▲ </span>
+                  {r.overLabel}
+                </span>
+              )}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Legend swatch for the budget tick in BudgetChart. */
+export function BudgetLegend() {
+  return (
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone-600">
+      <li className="flex items-center gap-1.5">
+        <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: SINGLE_COLOR }} aria-hidden />
+        Spent, within budget
+      </li>
+      <li className="flex items-center gap-1.5">
+        <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: OVER_BUDGET_COLOR }} aria-hidden />
+        ▲ Over budget
+      </li>
+      <li className="flex items-center gap-1.5">
+        <span className="h-3.5 w-[2px] rounded-full bg-stone-900" aria-hidden />
+        Budget
+      </li>
+    </ul>
+  );
+}
+
 export function ChartCard({
   title,
   description,

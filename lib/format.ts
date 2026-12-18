@@ -49,3 +49,16 @@ export function fmtHkDateTime(ms: number | null | undefined): string {
 export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n.toLocaleString("en-GB")} ${n === 1 ? one : many}`;
 }
+
+/** Money with a sign: "+HK$200", "−HK$1,250" (a true minus sign), "HK$0". */
+export function fmtSignedMoney(n: number | null | undefined): string {
+  if (n === null || n === undefined) return DASH;
+  const r = Math.round(n);
+  if (r === 0) return "HK$0";
+  return `${r > 0 ? "+" : "−"}HK$${Math.abs(r).toLocaleString("en-GB")}`;
+}
+
+/** Today's date in Hong Kong as YYYY-MM-DD. */
+export function hkToday(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Hong_Kong" }).format(new Date());
+}
